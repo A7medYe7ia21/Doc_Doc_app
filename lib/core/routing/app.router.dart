@@ -1,5 +1,5 @@
 import 'package:docdoc/core/routing/routes.dart';
-import 'package:docdoc/feature/login/ui/login_screendart';
+import 'package:docdoc/feature/login/ui/login_screen.dart';
 import 'package:docdoc/feature/onbording/onbording_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
