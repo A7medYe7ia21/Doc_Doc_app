@@ -2,21 +2,19 @@ import 'package:docdoc/core/helpers/spacing.dart';
 import 'package:docdoc/core/theming/style.dart';
 import 'package:docdoc/core/widgets/app_text_button.dart';
 import 'package:docdoc/core/widgets/app_text_form_field.dart';
+import 'package:docdoc/feature/login/data/models/login_request_body.dart';
+import 'package:docdoc/feature/login/logic/cubit/login_cubit.dart';
 import 'package:docdoc/feature/login/widgets/alreay_account_text.dart';
+import 'package:docdoc/feature/login/widgets/email_and_password.dart';
+import 'package:docdoc/feature/login/widgets/login_bloc_listener.dart';
 import 'package:docdoc/feature/login/widgets/terms_and_text.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-class LoginScreen extends StatefulWidget {
+class LoginScreen extends StatelessWidget {
   const LoginScreen({super.key});
 
-  @override
-  State<LoginScreen> createState() => _LoginScreenState();
-}
-
-class _LoginScreenState extends State<LoginScreen> {
-  final formKey = GlobalKey<FormState>();
-  bool isObscureText = true;
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -34,48 +32,32 @@ class _LoginScreenState extends State<LoginScreen> {
                   style: TextStyles.font14grayregular,
                 ),
                 verticalSpacing(36),
-                Form(
-                  key: formKey,
-                  child: Column(
-                    children: [
-                      AppTextFormField(hintText: "Email"),
-                      verticalSpacing(18),
-                      AppTextFormField(
-                        hintText: "Password",
-                        isObscure: isObscureText,
-                        suffixIcon: GestureDetector(
-                          onTap: () {
-                            setState(() {
-                              isObscureText = !isObscureText;
-                            });
-                          },
-                          child: Icon(
-                            isObscureText
-                                ? Icons.visibility_off
-                                : Icons.visibility,
-                          ),
-                        ),
+
+                Column(
+                  children: [
+                    const EmailAndPassword(),
+                    verticalSpacing(24),
+                    Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: Text(
+                        "Forgot Password ?",
+                        style: TextStyles.font13gBlueregular,
                       ),
-                      verticalSpacing(24),
-                      Align(
-                        alignment: AlignmentDirectional.centerEnd,
-                        child: Text(
-                          "Forgot Password ?",
-                          style: TextStyles.font13gBlueregular,
-                        ),
-                      ),
-                      verticalSpacing(40),
-                      AppTextButton(
-                        buttonText: "Login",
-                        textStyle: TextStyles.font16ehiteSemibold,
-                        onpressed: () {},
-                      ),
-                      verticalSpacing(16),
-                      TermsAndConditionText(),
-                      verticalSpacing(16),
-                      AlreadyHaveAccountText(),
-                    ],
-                  ),
+                    ),
+                    verticalSpacing(40),
+                    AppTextButton(
+                      buttonText: "Login",
+                      textStyle: TextStyles.font16ehiteSemibold,
+                      onpressed: () {
+                        validateThenDoLogin(context);
+                      },
+                    ),
+                    verticalSpacing(16),
+                    TermsAndConditionText(),
+                    verticalSpacing(16),
+                    AlreadyHaveAccountText(),
+                    const LoginBlocListener(),
+                  ],
                 ),
               ],
             ),
@@ -83,5 +65,16 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
       ),
     );
+  }
+
+  void validateThenDoLogin(BuildContext context) {
+    if (context.read<LoginCubit>().formKey.currentState!.validate()) {
+      context.read<LoginCubit>().emitLoadingState(
+        LoginRequestBody(
+          email: context.read<LoginCubit>().emailController.text,
+          password: context.read<LoginCubit>().passwordController.text,
+        ),
+      );
+    }
   }
 }
